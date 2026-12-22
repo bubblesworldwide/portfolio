@@ -1,0 +1,249 @@
+<!DOCTYPE html> <!-- tells the browser this is a modern HTML5 page -->
+<html lang="en"> <!-- root of the page; lang helps screen readers and Google -->
+<head> <!-- page info the visitor doesn't see -->
+  <meta charset="UTF-8"> <!-- lets the page show any character correctly -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- makes the site fit phone screens -->
+  <title>Blessing Adigun | Computer Systems Engineer</title> <!-- text on the browser tab -->
+  <meta name="description" content="Blessing 'Bubbles' Adigun, final-year Computer Systems Engineering student building hardware, firmware and full-stack projects."> <!-- snippet Google shows under your link -->
+  <meta property="og:title" content="Blessing Adigun | Computer Systems Engineer"> <!-- title shown when the link is shared on WhatsApp/LinkedIn -->
+  <meta property="og:description" content="I build things, from circuits to code."> <!-- description shown when shared -->
+  <meta property="og:image" content="assets/images/pro.jpg"> <!-- picture shown when shared -->
+  <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml"> <!-- little bubble icon on the browser tab -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"> <!-- starts connecting to Google Fonts early -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin> <!-- same for the server that sends the font files -->
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"> <!-- loads our 3 fonts -->
+  <link rel="stylesheet" href="css/style.css"> <!-- connects our own CSS file -->
+</head> <!-- end of head -->
+<body class="booting"> <!-- "booting" locks scrolling while the intro plays -->
+
+  <!-- ===================== 1. BOOT SCREEN ===================== -->
+  <section id="boot" aria-label="Intro"> <!-- full-screen intro layer on top of everything -->
+    <div class="glow glow-sky"></div> <!-- blurry sky-blue light, top-left -->
+    <div class="glow glow-pink"></div> <!-- blurry pink light, right -->
+    <div class="glow glow-lilac"></div> <!-- blurry lilac light, bottom -->
+    <div id="bootBubbles" class="bubble-field"></div> <!-- JavaScript fills this with floating bubbles -->
+    <div class="boot-top"> <!-- top row -->
+      <div class="logo"><span class="mark" aria-hidden="true"></span>bubbles</div> <!-- bubble logo + name -->
+      <button class="skip" id="skip">Skip intro ↗</button> <!-- jumps straight to the site -->
+    </div> <!-- end of top row -->
+    <div class="stage"> <!-- text on the left, photo on the right -->
+      <div> <!-- left column -->
+        <h1 class="hello">It's me,<br><i>Bubbles.</i></h1> <!-- greeting; <i> gets the shimmer -->
+        <div id="term" aria-live="polite"> <!-- terminal; screen readers hear new lines -->
+          <p>&gt; booting <b>bubbles</b> ...</p> <!-- line 1 -->
+          <p>&gt; loading <b>profile.jpg</b></p> <!-- line 2 -->
+          <p>&gt; skills: C++, ESP32, Python, Angular</p> <!-- line 3 -->
+          <p>&gt; mission: building things that work</p> <!-- line 4 -->
+          <p>&gt; status: <b>ready to say hi</b></p> <!-- line 5 -->
+        </div> <!-- end of terminal -->
+      </div> <!-- end of left column -->
+      <div class="photo" id="photo"> <!-- photo bubble area -->
+        <div class="ring" aria-hidden="true"></div> <!-- spinning rainbow ring -->
+        <div class="bubble"><img id="pimg" src="assets/images/pro.jpg" alt="Professional headshot of Blessing Adigun"></div> <!-- headshot inside the bubble -->
+      </div> <!-- end of photo -->
+    </div> <!-- end of stage -->
+    <div class="load"> <!-- loading area -->
+      <div class="load-row"><span>Preparing my world for you</span><span><span id="pct">0</span>%</span></div> <!-- label + percentage -->
+      <div class="track"><div id="bar"></div></div> <!-- the loading bar -->
+      <p class="note">Take your time, or skip whenever you're ready.</p> <!-- friendly note -->
+    </div> <!-- end of loading area -->
+  </section> <!-- end of boot screen -->
+
+  <!-- ===================== 2. HOME ===================== -->
+  <header id="home"> <!-- first screen of the real site -->
+    <div class="backdrop"> <!-- smile photo on the right -->
+      <img src="assets/images/smile.jpg" alt="Blessing smiling"> <!-- your smile -->
+      <div class="wash"></div> <!-- colour fade so text stays readable -->
+    </div> <!-- end of backdrop -->
+    <div id="heroBubbles" class="bubble-field" aria-hidden="true"></div> <!-- floating bubbles here too -->
+    <nav id="nav"> <!-- navigation bar -->
+      <a href="#home" class="logo"><span class="mark" aria-hidden="true"></span>bubbles</a> <!-- logo back to top -->
+      <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="navLinks">menu</button> <!-- phone-only menu button -->
+      <ul class="nav-links" id="navLinks"> <!-- the menu -->
+        <li><a href="#work">work</a></li> <!-- to projects -->
+        <li><a href="#about">about</a></li> <!-- to about -->
+        <li><a href="#experience">experience</a></li> <!-- to experience -->
+        <li><a href="#human">human.exe</a></li> <!-- to the fun section -->
+        <li><a href="#contact">contact</a></li> <!-- to contact -->
+      </ul> <!-- end of menu -->
+    </nav> <!-- end of nav -->
+    <div class="hero-text"> <!-- words on the left -->
+      <p class="who">Computer Systems Engineering · TUT</p> <!-- small line above -->
+      <h2 class="big">Hi, I'm <i>Blessing.</i></h2> <!-- main headline -->
+      <p class="sub">Most people call me Bubbles. I build things, from circuits to code: hardware, firmware and full-stack.</p> <!-- short intro -->
+      <div class="cta"> <!-- buttons -->
+        <a class="btn btn-main" href="#work">See my work →</a> <!-- filled sky button -->
+        <a class="btn btn-ghost" href="assets/cv/Blessing-Adigun-CV.pdf" download>Download CV</a> <!-- downloads your CV -->
+      </div> <!-- end of buttons -->
+    </div> <!-- end of hero text -->
+    <div class="hero-foot"> <!-- bottom row -->
+      <span class="scroll-cue">scroll</span> <!-- hint to scroll -->
+      <button class="replay" id="replay">↺ Replay intro</button> <!-- plays the intro again -->
+    </div> <!-- end of bottom row -->
+  </header> <!-- end of home -->
+
+  <!-- ===================== 3. STACK STRIP ===================== -->
+  <div class="strip" aria-label="Tech stack"><div class="strip-track" id="stack"></div></div> <!-- sliding band of tools; JS fills it -->
+
+  <main> <!-- all the main sections -->
+
+    <!-- ===================== 4. ABOUT ===================== -->
+    <section id="about" class="section"> <!-- about section -->
+      <div class="wrap about-grid"> <!-- two columns -->
+        <div class="reveal"> <!-- left column (fades in on scroll) -->
+          <p class="kicker">About me</p> <!-- small label -->
+          <h2 class="title">Equal parts <i>soldering iron</i> and <i>keyboard.</i></h2> <!-- section headline -->
+        </div> <!-- end of left -->
+        <div class="reveal about-text"> <!-- right column -->
+          <p>I'm a final-year Computer Systems Engineering student at Tshwane University of Technology. I love the moment a project crosses from hardware into software: a sensor reading turning into a live chart, or a tap on a phone landing in a database.</p> <!-- paragraph 1 -->
+          <p>I've built an ESP32 leak-detection system with a live dashboard, full-stack platforms with Microsoft sign-in, and a mobile invoicing app. I've also tutored first- and second-year C++ students and trained Grade 10 learners in Python, which taught me to explain hard things simply.</p> <!-- paragraph 2 -->
+          <ul class="facts"> <!-- quick facts list -->
+            <li><b>Based in</b> Gauteng, South Africa</li> <!-- location -->
+            <li><b>Studying</b> Diploma in Computer Systems Engineering, TUT</li> <!-- studies -->
+            <li><b>Looking for</b> junior developer and graduate engineering roles</li> <!-- what you want -->
+            <li><b>Proudest win</b> 2nd place, TUT AI Week 2026 with AquaGuard</li> <!-- your latest award -->
+          </ul> <!-- end of facts -->
+        </div> <!-- end of right -->
+      </div> <!-- end of wrap -->
+    </section> <!-- end of about -->
+
+    <!-- ===================== 5. WORK ===================== -->
+    <section id="work" class="section"> <!-- projects section -->
+      <div class="wrap"> <!-- centred content -->
+        <div class="reveal section-head"> <!-- heading block -->
+          <p class="kicker">Selected work</p> <!-- small label -->
+          <h2 class="title">Things I've <i>built.</i></h2> <!-- headline -->
+        </div> <!-- end of heading -->
+        <div id="featured" class="featured"></div> <!-- big project cards (JS fills this from projects.js) -->
+        <h3 class="sub-title reveal">More projects</h3> <!-- smaller heading -->
+        <div id="moreProjects" class="more-grid"></div> <!-- smaller project cards (JS fills this) -->
+      </div> <!-- end of wrap -->
+    </section> <!-- end of work -->
+
+    <!-- ===================== 6. CURRENTLY BUILDING ===================== -->
+    <section id="now" class="section now"> <!-- what you're learning right now -->
+      <div class="wrap now-card reveal"> <!-- one wide card -->
+        <span class="live-dot" aria-hidden="true"></span> <!-- little pulsing "live" dot -->
+        <div> <!-- text -->
+          <p class="kicker">Currently building</p> <!-- label -->
+          <h2 class="title small">Blockchain, the <i>private</i> way.</h2> <!-- headline -->
+          <p>I'm learning blockchain development on <b>Midnight</b>, a privacy-first network that uses zero-knowledge proofs, and applying it to an academic project that's in progress. Ask me about it.</p> <!-- honest status -->
+        </div> <!-- end of text -->
+      </div> <!-- end of card -->
+    </section> <!-- end of now -->
+
+    <!-- ===================== 7. EXPERIENCE ===================== -->
+    <section id="experience" class="section"> <!-- experience section -->
+      <div class="wrap exp-grid"> <!-- heading left, timeline right -->
+        <div class="reveal"> <!-- left -->
+          <p class="kicker">Experience</p> <!-- label -->
+          <h2 class="title">Where I've <i>worked</i> and <i>led.</i></h2> <!-- headline -->
+          <a class="btn btn-ghost" href="assets/cv/Blessing-Adigun-CV.pdf" download>Download full CV</a> <!-- CV button -->
+        </div> <!-- end of left -->
+        <ol class="timeline"> <!-- ordered list = timeline -->
+          <li class="reveal"> <!-- job 1 -->
+            <span class="when">Apr 2026 – Oct 2026</span> <!-- dates -->
+            <h3>Junior Intern – Development <span>· Made On Chain</span></h3> <!-- role + company -->
+            <p>Built features on FreeVoices, an Ionic/Angular invoicing app, and the TUT Vision staff availability platform with Microsoft Entra sign-in.</p> <!-- what you did -->
+          </li> <!-- end of job 1 -->
+          <li class="reveal"> <!-- job 2 -->
+            <span class="when">Apr 2026 – Nov 2026</span> <!-- dates -->
+            <h3>Python Trainer <span>· Logiscool</span></h3> <!-- role -->
+            <p>Taught Grade 10 learners Python in block-based and text-based code, and reported attendance and lesson progress across four class groups.</p> <!-- what you did -->
+          </li> <!-- end of job 2 -->
+          <li class="reveal"> <!-- job 3 -->
+            <span class="when">Mar 2025 – Sep 2026</span> <!-- dates -->
+            <h3>Academic Tutor – Programming <span>· TUT</span></h3> <!-- role -->
+            <p>Tutored first- and second-year students in C++ and digital electronics, adapting explanations to where each student got stuck.</p> <!-- what you did -->
+          </li> <!-- end of job 3 -->
+          <li class="reveal"> <!-- role 4 -->
+            <span class="when">May 2025 – May 2026</span> <!-- dates -->
+            <h3>Deputy Chairperson <span>· CSE House Committee, TUT</span></h3> <!-- role -->
+            <p>Co-led the Computer Systems Engineering student body and liaised with faculty on academic and professional development.</p> <!-- what you did -->
+          </li> <!-- end of role 4 -->
+          <li class="reveal"> <!-- role 5 -->
+            <span class="when">2024 – 2025</span> <!-- dates -->
+            <h3>Student leadership <span>· TUT</span></h3> <!-- grouped roles -->
+            <p>Academic Officer, Geekulcha Academic Coordinator and Huawei ICT Academy Ambassador.</p> <!-- short list -->
+          </li> <!-- end of role 5 -->
+        </ol> <!-- end of timeline -->
+      </div> <!-- end of wrap -->
+    </section> <!-- end of experience -->
+
+    <!-- ===================== 8. SKILLS ===================== -->
+    <section id="skills" class="section"> <!-- skills section -->
+      <div class="wrap"> <!-- centred -->
+        <div class="reveal section-head"> <!-- heading -->
+          <p class="kicker">Toolbox</p> <!-- label -->
+          <h2 class="title">What I <i>work with.</i></h2> <!-- headline -->
+        </div> <!-- end of heading -->
+        <div id="skillGroups" class="skill-grid"></div> <!-- skill cards (JS fills this) -->
+        <h3 class="sub-title reveal">Certificates and awards</h3> <!-- certificates heading -->
+        <ul id="certs" class="cert-grid"></ul> <!-- certificate cards (JS fills this from projects.js) -->
+      </div> <!-- end of wrap -->
+    </section> <!-- end of skills -->
+
+    <!-- ===================== 9. HUMAN.EXE ===================== -->
+    <section id="human" class="section human"> <!-- the fun section -->
+      <div class="wrap"> <!-- centred -->
+        <div class="window reveal"> <!-- looks like a program window -->
+          <div class="window-bar"> <!-- window title bar -->
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span> <!-- three window dots -->
+            <span class="window-name">human.exe</span> <!-- window title -->
+          </div> <!-- end of bar -->
+          <div class="window-body"> <!-- window content -->
+            <p class="kicker">Off the clock</p> <!-- label -->
+            <h2 class="title">Yes, I'm <i>human.</i></h2> <!-- headline -->
+            <div class="human-grid"> <!-- two columns -->
+              <div class="blue-card"> <!-- Chelsea card -->
+                <p class="card-label">Football</p> <!-- label -->
+                <h3>Chelsea, always.</h3> <!-- title -->
+                <p>Blue through and through. Match days are not negotiable, and yes, I will talk tactics with you.</p> <!-- your line (change it to your own words) -->
+              </div> <!-- end of Chelsea card -->
+              <div> <!-- anime column -->
+                <p class="card-label">Anime tier list</p> <!-- label -->
+                <ol id="anime" class="anime"></ol> <!-- anime list (JS fills this) -->
+              </div> <!-- end of anime column -->
+            </div> <!-- end of grid -->
+          </div> <!-- end of window body -->
+        </div> <!-- end of window -->
+      </div> <!-- end of wrap -->
+    </section> <!-- end of human -->
+
+    <!-- ===================== 10. CONTACT ===================== -->
+    <section id="contact" class="section contact"> <!-- contact section -->
+      <div class="wrap"> <!-- centred -->
+        <div class="plc reveal"> <!-- PLC note -->
+          <p class="kicker">Also open to</p> <!-- label -->
+          <p>PLC and industrial automation roles. My conveyor-belt project on a Siemens S7-1200 was my first PLC build: challenging, and honestly the most fun I've had in a lab. It's where I see myself growing.</p> <!-- your PLC paragraph -->
+        </div> <!-- end of PLC note -->
+        <div class="contact-card reveal"> <!-- the big contact card -->
+          <h2 class="title huge">Let's build <i>something.</i></h2> <!-- headline -->
+          <p class="contact-sub">I'm looking for junior developer and graduate engineering roles. The fastest way to reach me is email.</p> <!-- short line -->
+          <div class="contact-row"> <!-- buttons row -->
+            <a class="btn btn-main" href="mailto:Blessingadigun04@gmail.com">Blessingadigun04@gmail.com</a> <!-- email link -->
+            <button class="btn btn-ghost" id="copyEmail" data-email="Blessingadigun04@gmail.com">Copy email</button> <!-- copies your email -->
+          </div> <!-- end of buttons -->
+          <div class="socials"> <!-- other links -->
+            <a href="https://www.linkedin.com/in/adigunblessing/" target="_blank" rel="noopener">LinkedIn ↗</a> <!-- LinkedIn (opens new tab) -->
+            <a href="https://github.com/bubblesworldwide" target="_blank" rel="noopener">GitHub ↗</a> <!-- GitHub -->
+            <a href="assets/cv/Blessing-Adigun-CV.pdf" download>CV ↓</a> <!-- CV -->
+          </div> <!-- end of links -->
+        </div> <!-- end of contact card -->
+      </div> <!-- end of wrap -->
+    </section> <!-- end of contact -->
+
+  </main> <!-- end of main -->
+
+  <footer class="footer"> <!-- bottom of the page -->
+    <div class="wrap footer-row"> <!-- centred row -->
+      <span class="logo small-logo"><span class="mark" aria-hidden="true"></span>bubbles</span> <!-- small logo -->
+      <span>© 2026 Blessing Adigun · Built by hand with HTML, CSS and JavaScript</span> <!-- credit line -->
+      <a href="#home">Back to top ↑</a> <!-- jump to top -->
+    </div> <!-- end of row -->
+  </footer> <!-- end of footer -->
+
+  <script src="js/projects.js"></script> <!-- your content (projects, skills, anime) loads first -->
+  <script src="js/main.js"></script> <!-- then the code that uses it -->
+</body> <!-- end of visible content -->
+</html> <!-- end of page -->

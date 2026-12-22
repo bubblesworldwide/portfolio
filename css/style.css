@@ -1,0 +1,639 @@
+/* ===================== 0. FOUNDATION ===================== */
+
+:root { /* variables the whole site can use */
+  --ink: #141A33; /* deep night-blue background */
+  --ink2: #1C2340; /* slightly lighter ink for bands */
+  --sky: #9BD4F5; /* main bubble colour: buttons and links */
+  --lilac: #C9B6F2; /* soft purple from a bubble's shine */
+  --pink: #F7B8D0; /* our pinch of pink */
+  --gold: #F4D27A; /* tiny gold glint */
+  --white: #F7FAFF; /* main text colour */
+  --soft: #B9C3DD; /* faded text for smaller details */
+  --iri: linear-gradient(110deg, #9BD4F5, #C9B6F2 30%, #F7B8D0 55%, #F4D27A 75%, #9BD4F5); /* the soap-bubble shimmer */
+  --font-serif: 'Instrument Serif', serif; /* headline font */
+  --font-body: 'Inter', sans-serif; /* reading font */
+  --font-mono: 'JetBrains Mono', monospace; /* terminal font */
+} /* end of variables */
+
+* { /* every element */
+  margin: 0; /* removes default outer spacing */
+  padding: 0; /* removes default inner spacing */
+  box-sizing: border-box; /* padding stays inside an element's width */
+} /* end of reset */
+
+html { /* the whole document */
+  scroll-behavior: smooth; /* menu links glide instead of jumping */
+} /* end of html */
+
+body { /* the visible page */
+  background: var(--ink); /* deep ink background */
+  color: var(--white); /* soft white text */
+  font-family: var(--font-body); /* Inter for normal text */
+  line-height: 1.55; /* comfortable space between lines */
+  overflow-x: hidden; /* stops anything from making the page scroll sideways */
+} /* end of body */
+
+body.booting { /* while the intro is playing */
+  overflow: hidden; /* visitors can't scroll yet */
+  height: 100vh; /* page is exactly one screen tall */
+} /* end of booting */
+
+a { /* every link */
+  color: inherit; /* takes its parent's colour */
+  text-decoration: none; /* no underline */
+} /* end of links */
+
+button { /* every button */
+  font: inherit; /* uses the page font instead of the browser default */
+  cursor: pointer; /* shows the hand cursor */
+} /* end of buttons */
+
+:focus-visible { /* when someone tabs to an element with the keyboard */
+  outline: 2px solid var(--sky); /* sky-blue ring so they can see where they are */
+  outline-offset: 3px; /* small gap between the element and the ring */
+} /* end of focus */
+
+/* ===================== 1. LOGO ===================== */
+
+.logo { /* logo wrapper (bubble + word) */
+  display: flex; /* puts the bubble and the word side by side */
+  align-items: center; /* lines them up vertically */
+  gap: 10px; /* space between bubble and word */
+  font-family: var(--font-serif); /* serif font for the word */
+  font-size: 24px; /* logo text size */
+} /* end of logo */
+
+.mark { /* the little bubble icon */
+  width: 26px; /* bubble width */
+  height: 26px; /* bubble height */
+  border-radius: 50%; /* makes the square a circle */
+  background: /* two layers: a shine dot, then the rainbow edge */
+    radial-gradient(circle at 32% 30%, rgba(255,255,255,.9) 0 9%, transparent 11%), /* white shine in the top-left */
+    radial-gradient(circle, transparent 58%, rgba(201,182,242,.55) 72%, rgba(155,212,245,.9) 86%, rgba(247,184,208,.9) 100%); /* clear centre, colourful edge */
+} /* end of mark */
+
+/* ===================== 2. FLOATING BUBBLES ===================== */
+
+.bubble-field { /* box that holds the floating bubbles */
+  position: absolute; /* sits on top of its section without taking up space */
+  inset: 0; /* stretches to all four edges */
+  overflow: hidden; /* bubbles disappear at the edges */
+  pointer-events: none; /* clicks pass straight through the bubbles */
+} /* end of bubble field */
+
+.fb { /* one floating bubble (JavaScript creates these) */
+  position: absolute; /* placed freely inside the field */
+  bottom: -12%; /* starts just below the bottom edge */
+  border-radius: 50%; /* round */
+  background: /* shine dot + rainbow edge, like the logo */
+    radial-gradient(circle at 30% 28%, rgba(255,255,255,.75) 0 7%, transparent 9%), /* shine */
+    radial-gradient(circle, transparent 60%, rgba(155,212,245,.35) 78%, rgba(247,184,208,.45) 92%, rgba(244,210,122,.35) 100%); /* edge */
+  animation: rise linear infinite; /* plays the "rise" animation forever */
+} /* end of floating bubble */
+
+@keyframes rise { /* how a bubble floats up */
+  0% { transform: translate(0, 0) scale(.8); opacity: 0; } /* starts small and invisible */
+  10% { opacity: 1; } /* fades in */
+  50% { transform: translate(var(--sway), -55vh) scale(1); } /* drifts sideways halfway up */
+  90% { opacity: .9; } /* still visible near the top */
+  100% { transform: translate(0, -118vh) scale(1.05); opacity: 0; } /* leaves the top and fades out */
+} /* end of rise */
+
+/* ===================== 3. BOOT SCREEN ===================== */
+
+#boot { /* the intro layer */
+  position: fixed; /* stays put on top of the screen */
+  inset: 0; /* covers the whole screen */
+  z-index: 20; /* sits above everything else */
+  background: var(--ink); /* deep ink background */
+  overflow: hidden; /* hides glows that spill over the edges */
+  display: grid; /* stacks top row, stage and loading area */
+  grid-template-rows: auto 1fr auto; /* middle row takes all the free space */
+  padding: clamp(18px, 4vw, 44px); /* spacing that grows with the screen */
+  transition: opacity .7s ease .15s, visibility 0s linear .85s; /* smooth fade when it leaves */
+} /* end of boot */
+
+#boot.gone { /* when the intro has finished */
+  opacity: 0; /* fades out */
+  visibility: hidden; /* then can't be clicked any more */
+} /* end of gone */
+
+.glow { /* one soft coloured light */
+  position: absolute; /* placed freely */
+  border-radius: 50%; /* round */
+  filter: blur(90px); /* very blurry so it looks like light */
+  opacity: .38; /* faint */
+  pointer-events: none; /* clicks pass through */
+} /* end of glow */
+
+.glow-sky { width: 46vw; height: 46vw; left: -12vw; top: -14vw; background: var(--sky); } /* sky light, top-left */
+.glow-pink { width: 38vw; height: 38vw; right: -10vw; top: 18vh; background: var(--pink); } /* pink light, right */
+.glow-lilac { width: 34vw; height: 34vw; left: 30vw; bottom: -18vw; background: var(--lilac); } /* lilac light, bottom */
+
+.boot-top { /* logo + skip row */
+  display: flex; /* side by side */
+  justify-content: space-between; /* pushes them to opposite ends */
+  align-items: center; /* lines them up vertically */
+  position: relative; /* lets z-index work */
+  z-index: 2; /* above the glows and bubbles */
+} /* end of top row */
+
+.skip { /* skip button */
+  background: none; /* no box */
+  border: 0; /* no border */
+  border-bottom: 1px solid currentColor; /* underline in the text colour */
+  color: var(--soft); /* faded text */
+  font-size: 14px; /* small text */
+  padding: 2px 0; /* a little space above and below */
+} /* end of skip */
+
+.skip:hover { color: var(--white); } /* brightens when you hover */
+
+.stage { /* text + photo area */
+  position: relative; /* lets z-index work */
+  z-index: 2; /* above the glows */
+  display: grid; /* two columns */
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); /* left column slightly wider */
+  align-items: center; /* vertically centred */
+  gap: clamp(24px, 5vw, 72px); /* space between the columns */
+  max-width: 1180px; /* doesn't get too wide on big screens */
+  width: 100%; /* fills the space up to that max */
+  margin: 0 auto; /* centres it */
+} /* end of stage */
+
+.hello { /* "It's me, Bubbles." */
+  font-family: var(--font-serif); /* serif font */
+  font-weight: 400; /* normal weight (serif looks elegant thin) */
+  font-size: clamp(40px, 6vw, 76px); /* big, and grows with the screen */
+  line-height: 1.02; /* tight lines */
+  margin-bottom: 22px; /* space before the terminal */
+} /* end of hello */
+
+.hello i, .big i { /* the shimmering word in both headlines */
+  background: var(--iri); /* rainbow gradient */
+  background-size: 200% 100%; /* twice as wide so it can slide */
+  -webkit-background-clip: text; /* clips the gradient to the letters (Safari/Chrome) */
+  background-clip: text; /* same for other browsers */
+  color: transparent; /* hides the normal text colour so the gradient shows */
+  animation: shine 6s linear infinite; /* slides the gradient forever */
+} /* end of shimmer word */
+
+@keyframes shine { /* the shimmer movement */
+  to { background-position: -200% 0; } /* slides the gradient left */
+} /* end of shine */
+
+#term { /* terminal box */
+  font-family: var(--font-mono); /* code font */
+  font-size: 14px; /* small and neat */
+  color: var(--soft); /* faded text */
+  min-height: 150px; /* keeps its height so nothing jumps while typing */
+} /* end of terminal */
+
+#term p { /* one terminal line */
+  margin-bottom: 10px; /* space between lines */
+  min-height: 1.4em; /* holds its height even while empty */
+  opacity: 0; /* hidden until its turn */
+  transform: translateY(6px); /* starts slightly lower */
+  transition: opacity .35s, transform .35s; /* smooth appearance */
+} /* end of terminal line */
+
+#term p.on { /* a line that has started */
+  opacity: 1; /* visible */
+  transform: none; /* back in place */
+} /* end of active line */
+
+#term b { /* highlighted words */
+  color: var(--sky); /* sky blue */
+  font-weight: 500; /* slightly bolder */
+} /* end of highlight */
+
+#term p.on:last-of-type::after { /* blinking cursor after the final line */
+  content: '▍'; /* the cursor block */
+  color: var(--pink); /* pink cursor */
+  margin-left: 4px; /* small gap */
+  animation: blink 1s steps(1) infinite; /* on/off blinking */
+} /* end of cursor */
+
+@keyframes blink { 50% { opacity: 0; } } /* invisible for half of every second */
+
+.photo { /* box around the photo bubble */
+  justify-self: center; /* centred in its column */
+  position: relative; /* lets the ring and droplets position inside it */
+  width: clamp(200px, 28vw, 320px); /* size grows with the screen */
+  aspect-ratio: 1; /* always a perfect square */
+} /* end of photo */
+
+.bubble { /* the round photo bubble */
+  position: absolute; /* fills the photo box */
+  inset: 0; /* all four edges */
+  border-radius: 50%; /* circle */
+  overflow: hidden; /* crops the photo into the circle */
+  animation: bob 4s ease-in-out infinite; /* gently floats up and down */
+  transition: transform .35s cubic-bezier(.5, -0.4, .7, 1.6), opacity .25s; /* springy swell before the pop */
+} /* end of bubble */
+
+@keyframes bob { 50% { translate: 0 -10px; } } /* moves 10px up halfway, then back */
+
+.bubble img { /* your headshot inside the bubble */
+  width: 100%; /* fills the bubble */
+  height: 100%; /* fills the bubble */
+  object-fit: cover; /* crops instead of squashing */
+  object-position: 50% 22%; /* keeps your face in view */
+  filter: blur(18px) saturate(.3); /* starts blurry and grey (JavaScript sharpens it) */
+  transform: scale(1.08); /* slightly zoomed so blurry edges don't show */
+} /* end of headshot */
+
+.bubble::before { /* rainbow tint around the bubble's edge */
+  content: ''; /* needed so the layer exists */
+  position: absolute; /* over the photo */
+  inset: 0; /* full size */
+  border-radius: 50%; /* round */
+  background: radial-gradient(circle, transparent 62%, rgba(155,212,245,.35) 76%, rgba(201,182,242,.55) 86%, rgba(247,184,208,.7) 94%, rgba(244,210,122,.6) 100%); /* clear middle, colours at the edge */
+  z-index: 1; /* above the photo */
+} /* end of edge tint */
+
+.bubble::after { /* the shiny highlight on the bubble */
+  content: ''; /* needed so the layer exists */
+  position: absolute; /* over the photo */
+  left: 18%; /* from the left */
+  top: 12%; /* from the top */
+  width: 28%; /* highlight width */
+  height: 16%; /* highlight height */
+  border-radius: 50%; /* oval */
+  background: rgba(255,255,255,.55); /* see-through white */
+  transform: rotate(-28deg); /* tilted like real light */
+  filter: blur(2px); /* soft edges */
+  z-index: 2; /* above everything in the bubble */
+} /* end of highlight */
+
+.ring { /* spinning rainbow ring */
+  position: absolute; /* around the bubble */
+  inset: -6px; /* 6px bigger than the bubble on every side */
+  border-radius: 50%; /* round */
+  background: conic-gradient(#9BD4F5, #C9B6F2, #F7B8D0, #F4D27A, #9BD4F5); /* colours going around the circle */
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)); /* cuts out the middle so only a thin ring stays (Safari/Chrome) */
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)); /* same for other browsers */
+  animation: spin 8s linear infinite; /* keeps rotating */
+  opacity: .9; /* slightly soft */
+} /* end of ring */
+
+@keyframes spin { to { transform: rotate(1turn); } } /* one full turn */
+
+.photo.pop .bubble { transform: scale(1.14); } /* bubble swells just before popping */
+
+.photo.burst .bubble, .photo.burst .ring { /* the pop itself */
+  transform: scale(1.5); /* grows fast */
+  opacity: 0; /* and vanishes */
+  transition: transform .22s ease-out, opacity .22s; /* very quick */
+} /* end of burst */
+
+.drop { /* one droplet flying out of the pop */
+  position: absolute; /* placed freely */
+  left: 50%; /* starts at the centre */
+  top: 50%; /* starts at the centre */
+  width: var(--s); /* size set by JavaScript */
+  height: var(--s); /* size set by JavaScript */
+  border-radius: 50%; /* round */
+  background: var(--c); /* colour set by JavaScript */
+  animation: fly .7s cubic-bezier(.1, .7, .3, 1) forwards; /* flies out once and stays gone */
+} /* end of droplet */
+
+@keyframes fly { to { transform: translate(var(--x), var(--y)) scale(.2); opacity: 0; } } /* moves to its direction, shrinks, fades */
+
+.load { /* loading area */
+  position: relative; /* lets z-index work */
+  z-index: 2; /* above the glows */
+  max-width: 1180px; /* same width as the stage */
+  width: 100%; /* fills up to that */
+  margin: 0 auto; /* centred */
+} /* end of load */
+
+.load-row { /* label + percentage row */
+  display: flex; /* side by side */
+  justify-content: space-between; /* opposite ends */
+  align-items: flex-end; /* aligned to the bottom */
+  margin-bottom: 12px; /* space above the bar */
+  color: var(--soft); /* faded text */
+  font-size: 14px; /* small text */
+} /* end of row */
+
+#pct { /* the big number */
+  font-family: var(--font-serif); /* serif */
+  font-size: clamp(40px, 5vw, 60px); /* big */
+  line-height: 1; /* tight */
+  color: var(--white); /* bright */
+} /* end of number */
+
+.track { /* the empty bar */
+  height: 3px; /* thin */
+  background: rgba(185,195,221,.2); /* faint grey */
+  border-radius: 3px; /* rounded ends */
+  overflow: hidden; /* keeps the fill inside */
+} /* end of track */
+
+#bar { /* the filling bar */
+  height: 100%; /* same height as the track */
+  width: 0; /* starts empty (JavaScript grows it) */
+  background: var(--iri); /* rainbow fill */
+  background-size: 200% 100%; /* wide gradient */
+} /* end of bar */
+
+.note { /* small note under the bar */
+  margin-top: 12px; /* space above */
+  font-size: 13px; /* small */
+  color: var(--soft); /* faded */
+} /* end of note */
+
+/* ===================== 4. HOME ===================== */
+
+#home { /* first screen of the real site */
+  position: relative; /* lets the backdrop sit inside it */
+  min-height: 100vh; /* at least one full screen */
+  min-height: 100svh; /* better full-screen height on phones */
+  overflow: hidden; /* crops the photo */
+  display: grid; /* stacks nav, text and footer row */
+  grid-template-rows: auto 1fr auto; /* text area takes the free space */
+  padding: clamp(18px, 4vw, 44px); /* spacing that grows with the screen */
+} /* end of home */
+
+.backdrop { /* box for the smile photo */
+  position: absolute; /* behind the content */
+  top: 0; /* touches the top */
+  right: 0; /* touches the right */
+  bottom: 0; /* touches the bottom */
+  width: 70%; /* covers the right 70% */
+  overflow: hidden; /* crops the zoom */
+} /* end of backdrop */
+
+.backdrop img { /* the smile photo */
+  width: 100%; /* fills the box */
+  height: 100%; /* fills the box */
+  object-fit: cover; /* crops instead of squashing */
+  object-position: 50% 88%; /* shows your face, not the ceiling */
+  transform: scale(1.12); /* starts slightly zoomed in */
+  transition: transform 2.2s cubic-bezier(.2, .7, .2, 1); /* slow zoom-out after the pop */
+} /* end of smile photo */
+
+body.live .backdrop img { transform: scale(1); } /* zooms out to normal once the site is live */
+
+.wash { /* colour fade over the photo */
+  position: absolute; /* on top of the photo */
+  inset: 0; /* full size */
+  background: /* three layers */
+    linear-gradient(90deg, var(--ink) 8%, rgba(20,26,51,.85) 26%, rgba(20,26,51,.3) 50%, rgba(20,26,51,0) 70%), /* dark on the left fading to clear */
+    radial-gradient(ellipse at 85% 10%, rgba(247,184,208,.28), transparent 45%), /* pink glow, top-right */
+    radial-gradient(ellipse at 70% 100%, rgba(155,212,245,.25), transparent 50%); /* sky glow, bottom */
+} /* end of wash */
+
+nav { /* navigation bar */
+  position: relative; /* above the photo */
+  z-index: 2; /* above the wash */
+  display: flex; /* logo and menu side by side */
+  justify-content: space-between; /* opposite ends */
+  align-items: center; /* lined up */
+  gap: 16px; /* space if they wrap */
+  flex-wrap: wrap; /* can wrap on small screens */
+} /* end of nav */
+
+.nav-links { /* the menu list */
+  display: flex; /* items in a row */
+  gap: clamp(14px, 2.5vw, 30px); /* space between items */
+  list-style: none; /* removes bullet points */
+  font-size: 15px; /* text size */
+} /* end of menu */
+
+.nav-links a { color: var(--soft); transition: color .2s; } /* faded links that brighten smoothly */
+.nav-links a:hover { color: var(--white); } /* bright on hover */
+
+.hero-text { /* headline block */
+  position: relative; /* above the photo */
+  z-index: 2; /* above the wash */
+  align-self: center; /* vertically centred */
+  max-width: 620px; /* keeps lines a readable length */
+} /* end of hero text */
+
+.who, .big, .sub, .cta { /* the four parts that fade in */
+  opacity: 0; /* hidden at first */
+  transform: translateY(16px); /* slightly lower at first */
+} /* end of hidden state */
+
+.who { font-size: 15px; color: var(--sky); margin-bottom: 14px; transition: 1s .6s; } /* small sky line; fades in after .6s */
+.big { font-family: var(--font-serif); font-weight: 400; font-size: clamp(52px, 8.4vw, 112px); line-height: 1; transition: 1.1s .9s; } /* giant headline; fades in after .9s */
+.sub { font-size: clamp(17px, 1.6vw, 20px); color: var(--soft); margin: 18px 0 30px; max-width: 440px; transition: 1s 1.4s; } /* intro text; after 1.4s */
+.cta { display: flex; gap: 12px; flex-wrap: wrap; transition: 1s 1.8s; } /* buttons in a row; after 1.8s */
+
+body.live .who, body.live .big, body.live .sub, body.live .cta { /* once the site is live */
+  opacity: 1; /* visible */
+  transform: none; /* in place */
+} /* end of visible state */
+
+.btn { /* shared button style */
+  display: inline-flex; /* lets us centre text inside */
+  align-items: center; /* vertically centred text */
+  min-height: 48px; /* big enough for thumbs */
+  padding: 0 24px; /* space left and right */
+  border-radius: 99px; /* pill shape */
+  font-weight: 500; /* medium weight */
+  font-size: 15px; /* text size */
+  transition: transform .25s; /* smooth lift */
+} /* end of button */
+
+.btn:hover { transform: translateY(-3px); } /* lifts like a bubble on hover */
+.btn-main { background: var(--sky); color: var(--ink); } /* filled sky button with dark text */
+.btn-ghost { color: var(--white); border: 1px solid rgba(247,250,255,.35); background: rgba(20,26,51,.35); backdrop-filter: blur(6px); } /* glassy outline button */
+
+.hero-foot { /* bottom row */
+  position: relative; /* above the photo */
+  z-index: 2; /* above the wash */
+  display: flex; /* side by side */
+  justify-content: space-between; /* opposite ends */
+  align-items: center; /* lined up */
+  font-size: 13px; /* small */
+  color: var(--soft); /* faded */
+} /* end of bottom row */
+
+.scroll-cue { display: flex; align-items: center; gap: 10px; } /* "scroll" with a line beside it */
+.scroll-cue::before { content: ''; width: 1px; height: 34px; background: linear-gradient(var(--sky), transparent); } /* thin fading line */
+
+.replay { /* replay button */
+  background: rgba(20,26,51,.5); /* see-through ink */
+  border: 1px solid rgba(185,195,221,.35); /* faint border */
+  color: var(--white); /* bright text */
+  border-radius: 99px; /* pill */
+  padding: 8px 16px; /* inner space */
+  font-size: 13px; /* small */
+  min-height: 40px; /* easy to tap */
+} /* end of replay */
+
+/* ===================== 5. STACK STRIP ===================== */
+
+.strip { /* the band */
+  background: var(--ink2); /* lighter ink */
+  border-top: 1px solid rgba(185,195,221,.12); /* faint line on top */
+  overflow: hidden; /* hides words outside the band */
+  padding: 22px 0; /* space above and below */
+} /* end of strip */
+
+.strip-track { /* the sliding row of words */
+  display: flex; /* in a row */
+  gap: 44px; /* space between words */
+  width: max-content; /* as wide as all the words */
+  animation: slide 28s linear infinite; /* slides forever */
+  font-family: var(--font-serif); /* serif */
+  font-size: clamp(22px, 2.6vw, 32px); /* size */
+  color: var(--soft); /* faded */
+} /* end of track */
+
+.strip-track span:nth-child(4n+1) { color: var(--sky); } /* every 4th word starting at 1 is sky */
+.strip-track span:nth-child(4n+3) { color: var(--pink); } /* every 4th word starting at 3 is pink */
+
+@keyframes slide { to { transform: translateX(-50%); } } /* moves half its width, then loops (the list is doubled) */
+
+/* ===================== 6. SHARED SECTION STYLES ===================== */
+
+.section { padding: clamp(72px, 10vw, 140px) clamp(18px, 4vw, 44px); position: relative; } /* big breathing space around every section */
+.wrap { max-width: 1180px; margin: 0 auto; } /* centres content and stops it getting too wide */
+.kicker { font-size: 14px; color: var(--sky); margin-bottom: 12px; } /* small sky label above headlines */
+.title { font-family: var(--font-serif); font-weight: 400; font-size: clamp(38px, 5.4vw, 68px); line-height: 1.04; } /* section headlines */
+.title i { color: var(--pink); } /* italic words in headlines turn pink */
+.title.small { font-size: clamp(30px, 3.6vw, 46px); } /* smaller headline variant */
+.title.huge { font-size: clamp(46px, 7.5vw, 104px); } /* extra-big headline for contact */
+.section-head { margin-bottom: 48px; } /* space under section headings */
+.sub-title { font-family: var(--font-serif); font-weight: 400; font-size: 30px; margin: 72px 0 24px; } /* "More projects" heading */
+
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity .9s ease, transform .9s ease; } /* hidden until scrolled into view */
+.reveal.in { opacity: 1; transform: none; } /* JavaScript adds .in to fade it up */
+
+.tags { display: flex; flex-wrap: wrap; gap: 8px; } /* row of little pills */
+.tags span { font-size: 13px; padding: 4px 12px; border-radius: 99px; background: rgba(155,212,245,.1); color: var(--sky); border: 1px solid rgba(155,212,245,.25); } /* one pill */
+.btn.small { min-height: 40px; padding: 0 18px; font-size: 14px; } /* smaller button variant */
+
+/* ===================== 7. ABOUT ===================== */
+
+.about-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(32px, 6vw, 96px); align-items: start; } /* headline left, text right */
+.about-text p { font-size: 18px; color: var(--soft); margin-bottom: 18px; max-width: 62ch; } /* readable paragraphs */
+.facts { list-style: none; margin-top: 28px; border-top: 1px solid rgba(185,195,221,.15); } /* quick facts list with a line on top */
+.facts li { padding: 14px 0; border-bottom: 1px solid rgba(185,195,221,.15); color: var(--soft); } /* one fact with a line under it */
+.facts b { display: inline-block; width: 120px; color: var(--white); font-weight: 500; } /* fact label in a fixed-width column */
+
+/* ===================== 8. WORK ===================== */
+
+.featured { display: grid; gap: clamp(48px, 7vw, 96px); } /* stack of big project cards */
+.project { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: center; } /* media + text side by side */
+.project.flip .project-media { order: 2; } /* every second card puts the media on the right */
+.project-media { aspect-ratio: 4 / 3; border-radius: 24px; overflow: hidden; background: var(--ink2); transition: transform .4s; } /* rounded media box */
+.project:hover .project-media { transform: translateY(-6px); } /* lifts like a bubble on hover */
+.project-media img, .project-media video { width: 100%; height: 100%; object-fit: cover; display: block; } /* photo/video fills the box */
+.cover { width: 100%; height: 100%; display: grid; place-items: center; text-align: center; padding: 24px; position: relative; background: radial-gradient(circle at 25% 25%, rgba(155,212,245,.45), transparent 45%), radial-gradient(circle at 80% 30%, rgba(247,184,208,.4), transparent 45%), radial-gradient(circle at 55% 90%, rgba(201,182,242,.45), transparent 50%), var(--ink2); } /* soap-bubble placeholder */
+.cover::after { content: ''; position: absolute; width: 46%; aspect-ratio: 1; border-radius: 50%; right: -8%; bottom: -14%; background: radial-gradient(circle at 30% 28%, rgba(255,255,255,.7) 0 6%, transparent 8%), radial-gradient(circle, transparent 60%, rgba(155,212,245,.4) 78%, rgba(247,184,208,.5) 92%, rgba(244,210,122,.4) 100%); } /* one big decorative bubble */
+.cover span { font-family: var(--font-serif); font-size: clamp(28px, 3.4vw, 44px); line-height: 1.1; position: relative; z-index: 1; } /* project name on the cover */
+.project-year { font-size: 14px; color: var(--sky); margin-bottom: 8px; } /* year line */
+.project h3 { font-family: var(--font-serif); font-weight: 400; font-size: clamp(32px, 3.6vw, 46px); line-height: 1.05; margin-bottom: 14px; } /* project title */
+.project-summary { font-size: 18px; color: var(--white); margin-bottom: 16px; } /* one-line pitch */
+.points { list-style: none; margin-bottom: 20px; } /* highlights list */
+.points li { color: var(--soft); padding-left: 22px; position: relative; margin-bottom: 8px; } /* one highlight */
+.points li::before { content: ''; position: absolute; left: 0; top: .6em; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--pink); } /* tiny bubble bullet */
+.project-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; } /* card buttons */
+
+.more-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; } /* small cards grid */
+.mini { background: var(--ink2); border: 1px solid rgba(185,195,221,.12); border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 12px; transition: transform .3s, border-color .3s; } /* one small card */
+.mini:hover { transform: translateY(-4px); border-color: rgba(155,212,245,.4); } /* lifts on hover */
+.mini h4 { font-family: var(--font-serif); font-weight: 400; font-size: 24px; line-height: 1.1; } /* small card title */
+.mini p { color: var(--soft); font-size: 15px; flex: 1; } /* small card text (grows so tags line up) */
+.mini-link { color: var(--sky); font-size: 14px; } /* "View code" link */
+
+/* ===================== 9. CURRENTLY BUILDING ===================== */
+
+.now { padding-top: 0; } /* sits close to the work section */
+.now-card { display: flex; gap: 20px; align-items: flex-start; padding: clamp(28px, 4vw, 48px); border-radius: 28px; background: linear-gradient(135deg, rgba(201,182,242,.16), rgba(155,212,245,.08)); border: 1px solid rgba(201,182,242,.3); } /* lilac-tinted card */
+.now-card p:last-child { color: var(--soft); font-size: 17px; margin-top: 12px; max-width: 70ch; } /* card text */
+.now-card b { color: var(--white); font-weight: 500; } /* "Midnight" in bright white */
+.live-dot { flex: none; width: 12px; height: 12px; margin-top: 6px; border-radius: 50%; background: var(--pink); box-shadow: 0 0 0 0 rgba(247,184,208,.6); animation: pulse 2s infinite; } /* pulsing pink dot */
+@keyframes pulse { 70% { box-shadow: 0 0 0 14px rgba(247,184,208,0); } 100% { box-shadow: 0 0 0 0 rgba(247,184,208,0); } } /* the ring grows and fades */
+
+/* ===================== 10. EXPERIENCE ===================== */
+
+.exp-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(32px, 6vw, 96px); align-items: start; } /* heading left, timeline right */
+.exp-grid .title { margin-bottom: 28px; } /* space under the headline */
+.timeline { list-style: none; border-left: 1px solid rgba(185,195,221,.2); } /* vertical line down the left */
+.timeline li { position: relative; padding: 0 0 36px 28px; } /* one entry, pushed right of the line */
+.timeline li::before { content: ''; position: absolute; left: -7px; top: 4px; width: 13px; height: 13px; border-radius: 50%; background: var(--ink); border: 2px solid var(--sky); } /* bubble on the line */
+.when { font-size: 13px; color: var(--sky); font-family: var(--font-mono); } /* dates */
+.timeline h3 { font-size: 20px; font-weight: 500; margin: 6px 0 8px; } /* role */
+.timeline h3 span { color: var(--soft); font-weight: 400; } /* company in faded text */
+.timeline p { color: var(--soft); } /* description */
+
+/* ===================== 11. SKILLS ===================== */
+
+.skill-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; } /* skill cards grid */
+.skill { background: var(--ink2); border-radius: 20px; padding: 24px; border: 1px solid rgba(185,195,221,.12); } /* one skill card */
+.skill h3 { font-size: 16px; font-weight: 500; margin-bottom: 14px; } /* group name */
+.cert-grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; } /* certificate cards grid */
+.cert { display: flex; flex-direction: column; gap: 4px; padding: 18px 20px; border-radius: 16px; background: var(--ink2); border: 1px solid rgba(185,195,221,.12); } /* one certificate */
+.cert b { font-weight: 500; } /* certificate name */
+.cert span:last-child { color: var(--soft); font-size: 14px; } /* who issued it */
+.cert-year { font-family: var(--font-mono); font-size: 12px; color: var(--sky); } /* year */
+.cert.award { border-color: rgba(244,210,122,.45); background: linear-gradient(135deg, rgba(244,210,122,.14), var(--ink2) 60%); } /* awards get a gold glint */
+.cert.award .cert-year { color: var(--gold); } /* gold year on awards */
+
+/* ===================== 12. HUMAN.EXE ===================== */
+
+.window { border-radius: 24px; overflow: hidden; border: 1px solid rgba(185,195,221,.2); background: var(--ink2); } /* program-window box */
+.window-bar { display: flex; align-items: center; gap: 14px; padding: 12px 18px; background: rgba(155,212,245,.08); border-bottom: 1px solid rgba(185,195,221,.15); } /* title bar */
+.dots { display: flex; gap: 7px; } /* the three dots */
+.dots i { width: 11px; height: 11px; border-radius: 50%; background: var(--pink); } /* one dot */
+.dots i:nth-child(2) { background: var(--gold); } /* second dot gold */
+.dots i:nth-child(3) { background: var(--sky); } /* third dot sky */
+.window-name { font-family: var(--font-mono); font-size: 13px; color: var(--soft); } /* "human.exe" */
+.window-body { padding: clamp(24px, 4vw, 48px); } /* inner space */
+.human-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 32px; margin-top: 32px; } /* Chelsea left, anime right */
+.card-label { font-size: 13px; color: var(--soft); margin-bottom: 14px; font-family: var(--font-mono); } /* small label */
+.blue-card { background: #034694; border-radius: 20px; padding: 28px; align-self: start; } /* Chelsea-blue card */
+.blue-card .card-label { color: rgba(255,255,255,.75); } /* label on blue */
+.blue-card h3 { font-family: var(--font-serif); font-weight: 400; font-size: 36px; margin-bottom: 10px; } /* "Chelsea, always." */
+.blue-card p:last-child { color: rgba(255,255,255,.88); } /* your line */
+.anime { list-style: none; display: grid; gap: 10px; } /* tier list */
+.anime li { display: flex; gap: 16px; align-items: center; padding: 14px 16px; border-radius: 16px; background: rgba(247,184,208,.06); border: 1px solid rgba(247,184,208,.15); } /* one anime row */
+.rank { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-serif); font-size: 20px; background: var(--iri); color: var(--ink); } /* numbered bubble */
+.anime b { font-weight: 500; } /* anime name */
+.anime p { color: var(--soft); font-size: 14px; } /* your take */
+
+/* ===================== 13. CONTACT + FOOTER ===================== */
+
+.plc { max-width: 760px; margin: 0 auto 72px; text-align: center; } /* centred PLC note */
+.plc p:last-child { color: var(--soft); font-size: 18px; } /* PLC text */
+.contact-card { text-align: center; padding: clamp(40px, 7vw, 96px) clamp(20px, 4vw, 48px); border-radius: 36px; background: radial-gradient(circle at 15% 20%, rgba(155,212,245,.22), transparent 45%), radial-gradient(circle at 85% 80%, rgba(247,184,208,.22), transparent 45%), var(--ink2); border: 1px solid rgba(185,195,221,.15); } /* big glowing card */
+.contact-sub { color: var(--soft); font-size: 18px; margin: 20px auto 32px; max-width: 520px; } /* short line */
+.contact-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; } /* email + copy buttons */
+.socials { display: flex; justify-content: center; gap: 28px; margin-top: 32px; color: var(--soft); } /* other links */
+.socials a:hover { color: var(--white); } /* brighten on hover */
+.footer { padding: 32px clamp(18px, 4vw, 44px); border-top: 1px solid rgba(185,195,221,.12); font-size: 14px; color: var(--soft); } /* footer */
+.footer-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; } /* footer row */
+.small-logo { font-size: 20px; color: var(--white); } /* smaller logo */
+.menu-btn { display: none; background: rgba(20,26,51,.5); border: 1px solid rgba(185,195,221,.35); color: var(--white); border-radius: 99px; padding: 8px 18px; min-height: 40px; } /* hidden on big screens */
+
+/* ===================== 14. PHONES ===================== */
+
+@media (max-width: 760px) { /* rules for screens 760px wide or less */
+  .stage { grid-template-columns: 1fr; gap: 18px; } /* one column instead of two */
+  .photo { order: -1; width: min(56vw, 230px); } /* photo moves above the text and gets smaller */
+  #term { min-height: 128px; font-size: 13px; } /* slightly smaller terminal */
+  .backdrop { width: 100%; top: auto; height: 150%; } /* photo covers the full width, anchored to the bottom */
+  .backdrop img { object-position: 50% 100%; } /* shows your face, not the ceiling */
+  .wash { background: linear-gradient(0deg, var(--ink) 10%, rgba(20,26,51,.7) 24%, rgba(20,26,51,0) 40%); } /* dark at the bottom instead of the left */
+  .hero-text { align-self: end; } /* text sits at the bottom */
+  .sub { display: none; } /* hides the intro text so your face stays visible */
+  .cta { margin-top: 22px; } /* space above the buttons */
+  .menu-btn { display: block; position: relative; z-index: 3; } /* shows the menu button */
+  .nav-links { display: none; position: absolute; top: 56px; right: 0; flex-direction: column; gap: 4px; background: var(--ink2); border: 1px solid rgba(185,195,221,.2); border-radius: 20px; padding: 12px; z-index: 3; min-width: 200px; } /* menu becomes a dropdown */
+  nav.open .nav-links { display: flex; } /* shows the dropdown when open */
+  .nav-links a { display: block; padding: 10px 12px; } /* bigger tap targets */
+  .about-grid, .exp-grid, .project, .human-grid { grid-template-columns: 1fr; } /* everything goes to one column */
+  .project.flip .project-media { order: 0; } /* media always on top on phones */
+  .skill-grid { grid-template-columns: 1fr; } /* one skill card per row */
+  .facts b { width: 100px; } /* narrower labels */
+} /* end of phone rules */
+
+@media (prefers-reduced-motion: reduce) { /* for visitors who turned off animations */
+  *, *::before, *::after { animation: none !important; transition: none !important; } /* stops all movement */
+} /* end of reduced motion */
